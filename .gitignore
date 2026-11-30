@@ -1,0 +1,12 @@
+# 忽略构建产物与本地文件
+*.zip
+*.crx
+*.pem
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

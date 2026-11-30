@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: -apple-system, "Microsoft YaHei", sans-serif; width: 240px; padding: 12px; margin: 0; }
+    h3 { font-size: 14px; margin: 0 0 8px; }
+    p { font-size: 12px; color: #57606a; margin: 4px 0 10px; line-height: 1.5; }
+    button { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d0d7de; background: #2563eb; color: #fff; cursor: pointer; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h3>财答助手</h3>
+  <p>在财刀网答题页会浮出面板。<br/>先到设置里填 API Key，再点面板「🔍 识别题目」→「AI 答题」→「按答案点选/回填」。不会自动提交。</p>
+  <button id="open">打开设置</button>
+  <script>
+    document.getElementById("open").addEventListener("click", () => chrome.runtime.openOptionsPage());
+  </script>
+</body>
+</html>

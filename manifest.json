@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "财答助手 · 财刀网 AI 答题",
+  "version": "1.0.0",
+  "description": "财刀网 AI 答题助手：识别题目（含自定义选项）→ 调用大模型 → 高亮/点选/可自动连答，手动与自动可控。",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "财答助手", "default_popup": "popup.html" },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.caidao8.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "file:///*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
