@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>习武堂-财刀网（本地模拟·自定义&lt;a&gt;选项）</title>
+<style>
+  body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f3f6fb;margin:0;color:#1f2328}
+  .top{background:#0b5cad;color:#fff;padding:10px 18px;font-size:14px}
+  .top a{color:#cfe3ff;margin-right:14px;text-decoration:none}
+  .wrap{max-width:780px;margin:24px auto;background:#fff;border:1px solid #dbe3ee;border-radius:10px;padding:22px 26px}
+  .meta{color:#8a94a6;font-size:13px;margin-bottom:12px;display:flex;gap:18px}
+  .stem{font-size:16px;line-height:1.7;margin:8px 0 18px}
+  .opts .opt{display:block;border:1px solid #cfd8e6;border-radius:8px;padding:11px 14px;margin:9px 0;cursor:pointer;transition:.15s;background:#fff}
+  .opts .opt:hover{border-color:#7fa8e0;background:#f7fbff}
+  .opts .opt.selected{border-color:#2563eb;background:#e8f1ff;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+  .quick{margin:14px 0;color:#5b6577;font-size:14px}
+  .quick span{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border:1px solid #cfd8e6;border-radius:6px;margin-left:8px;cursor:pointer}
+  .bar{margin-top:20px;display:flex;gap:10px;align-items:center}
+  .bar button{padding:8px 18px;border:0;border-radius:8px;cursor:pointer;font-size:14px}
+  #doanswer{background:#2563eb;color:#fff}
+  .ghost{background:#eef2f8;color:#33415c}
+  .modal{display:none}
+  .result{font-size:16px;padding:20px;background:#eafaf0;border:1px solid #b7ebc9;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="top"><a href="#">首页</a><a href="#">衡信云</a><a href="#">习武堂</a><a href="#">个税师证书</a><a href="#">实训中心</a><a href="#">电子教室</a><a href="#">退出</a></div>
+
+<div class="wrap">
+  <div class="meta"><span id="counter">1/35</span><span id="timer">00:59 秒</span><span id="scoretag">(单选1分)</span></div>
+  <div class="stem" id="stem"></div>
+  <div class="opts" id="opts"></div>
+  <div class="quick">快速选择：<span data-k="A">A</span><span data-k="B">B</span><span data-k="C">C</span><span data-k="D">D</span></div>
+  <div class="bar">
+    <button id="doanswer">答题</button>
+    <button class="ghost">加时卡(0)</button>
+    <button class="ghost">跳题卡(0)</button>
+    <button class="ghost">购买道具</button>
+  </div>
+  <div id="resultBox" style="display:none" class="result"></div>
+</div>
+
+<!-- 隐藏的"纠错"弹窗：模拟真实页面里隐藏的 5 个 checkbox + 15 个 input + 1 textarea -->
+<div class="modal" id="correction">
+  <div class="item_title">请将出错处勾选并提交</div>
+  <div class="item_body">题干<input type="checkbox">答案<input type="checkbox">试题解析<input type="checkbox">选项<input type="checkbox">其他<input type="checkbox"></div>
+  <input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text"><input type="text">
+  <textarea></textarea>
+</div>
+
+<script>
+// 35 道模拟题（内容仅用于验证"识别→AI→点选→答题推进"的机制，答案对错无所谓）
+const BANK = [
+  ["按照《中华人民共和国个人所得税法》的有关规定，下列表述不正确的是（）。",
+   ["若个人发表一篇作品，出版单位分三次支付稿酬的，则这三次稿酬应合并为一次征税",
+    "若个人在两处出版同一作品而分别取得稿酬的，则应分别单独纳税",
+    "个人的同一作品连载之后又出书取得稿酬的收入同再版稿酬分别征税",
+    "若因作品加印而获得稿酬的，应就此次稿酬单独纳税"]],
+  ["企业发生的下列支出中，准予在计算企业所得税应纳税所得额时全额扣除的是（）。",
+   ["税收滞纳金","赞助支出","合理的工资薪金支出","未经核定的准备金支出"]],
+  ["资产负债表中，反映企业某一特定日期财务状况的报表是（）。",
+   ["利润表","资产负债表","现金流量表","所有者权益变动表"]],
+  ["会计要素中，反映企业经营成果的是（）。",
+   ["资产","负债","收入","所有者权益"]],
+  ["增值税一般纳税人购进农产品，取得农产品销售发票，按什么计算进项税额？",
+   ["买价的9%","买价的13%","买价的6%","不得抵扣"]]
+];
+const TOTAL = 35;
+let idx = 0, selectedKey = null;
+
+function render(){
+  if (idx >= TOTAL){ showResult(); return; }
+  const item = BANK[idx % BANK.length];
+  document.getElementById("counter").textContent = (idx+1) + "/" + TOTAL;
+  document.getElementById("scoretag").textContent = "(单选1分)";
+  document.getElementById("stem").textContent = item[0];
+  selectedKey = null;
+  const box = document.getElementById("opts");
+  box.innerHTML = "";
+  const letters = ["A","B","C","D"];
+  item[1].forEach((t,i)=>{
+    const a = document.createElement("a");
+    a.className = "opt";
+    a.href = "javascript:void(0)";
+    a.dataset.k = letters[i];
+    a.textContent = letters[i] + " " + t;
+    a.onclick = () => {
+      [...box.children].forEach(x=>x.classList.remove("selected"));
+      a.classList.add("selected");
+      selectedKey = a.dataset.k;
+    };
+    box.appendChild(a);
+  });
+}
+
+document.getElementById("doanswer").onclick = () => {
+  if (!selectedKey){ alert("请先选择答案"); return; }
+  idx++;
+  if (idx >= TOTAL) showResult(); else render();
+};
+
+document.querySelectorAll(".quick span").forEach(s=>{
+  s.onclick = () => {
+    const opt = document.querySelector('.opt[data-k="'+s.dataset.k+'"]');
+    if (opt) opt.click();
+  };
+});
+
+function showResult(){
+  document.querySelector(".wrap").innerHTML = '<div class="result">🎉 已答完全部 35 题（本地模拟）—— 自动连答机制验证通过！</div>';
+}
+
+render();
+</script>
+</body>
+</html>
